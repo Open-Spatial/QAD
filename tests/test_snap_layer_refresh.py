@@ -4,6 +4,10 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+from qgis.core import QgsGeometry
+from qgis.PyQt.QtCore import Qt
+
 QAD_PARENT = Path(__file__).resolve().parents[2]
 if str(QAD_PARENT) not in sys.path:
     sys.path.insert(0, str(QAD_PARENT))
@@ -11,6 +15,7 @@ if str(QAD_PARENT) not in sys.path:
 from QAD import qad_getpoint
 from QAD import qad_utils
 from QAD.qad_getpoint import QadGetPoint, QadGetPointDrawModeEnum, QadGetPointSelectionModeEnum
+from QAD.cmd.qad_pline_maptool import Qad_pline_maptool
 
 
 class _Signal:
@@ -183,6 +188,9 @@ class _Event:
     def pos(self):
         return (0, 0)
 
+    def modifiers(self):
+        return Qt.KeyboardModifier.NoModifier
+
 
 class _DeletedLayer:
     def id(self):
@@ -224,3 +232,61 @@ def test_point_selection_ignores_deleted_cached_layer(monkeypatch) -> None:
 
     assert seen["args"][3] == [source_layer]
     assert seen["args"][9] is None
+
+
+@pytest.mark.parametrize("temporary", [False, True])
+@pytest.mark.parametrize(
+    "wkt,expected_timers",
+    [("LINESTRING (0 0, 10 0)", 0), ("LINESTRING (10 0, 0 0)", 1),
+     ("LINESTRING (0 0, 20 0)", 1)],
+)
+@pytest.mark.filterwarnings("error::DeprecationWarning")
+def test_point_selection_compares_geometry_without_deprecated_api(
+    monkeypatch, temporary, wkt, expected_timers,
+) -> None:
+    layer = SimpleNamespace(id=lambda: "source")
+    geometry = QgsGeometry.fromWkt(wkt)
+    timers = []
+    references = []
+    monkeypatch.setattr(qad_getpoint.QadVariables, "get", lambda _name: 1)
+    monkeypatch.setattr(qad_getpoint.QTimer, "singleShot", lambda _delay, callback: timers.append(callback))
+    monkeypatch.setattr(qad_utils, "getEntSel", lambda *_args: None if temporary else (
+        SimpleNamespace(id=lambda: 1), layer,
+    ))
+    monkeypatch.setattr(qad_utils, "getGeomInBox", lambda *_args: geometry)
+    tool = _PointSelectionTool([layer], None)
+    tool.canvas.mapSettings = lambda: SimpleNamespace(destinationCrs=lambda: None)
+    tool.tmpEntity.set = lambda *_args: None
+    tool.tmpEntity.getGeometry = lambda *_args: geometry
+    tool._QadGetPoint__prevGeom = QgsGeometry.fromWkt("LINESTRING (0 0, 10 0)")
+    tool._QadGetPoint__csrRubberBand = None
+    tool.asToolForMPolygon = False
+    tool._Qad_pline_maptool__polylineTraceRubberBand = SimpleNamespace(reset=lambda: None)
+    tool.getStartPoint = lambda: None
+    tool.canvasMoveEventOnPointSel = lambda event: QadGetPoint.canvasMoveEventOnPointSel(tool, event)
+    tool.toggleReferenceLines = lambda *args: references.append(args)
+
+    Qad_pline_maptool.canvasMoveEvent(tool, _Event())
+
+    assert len(timers) == expected_timers
+    for callback in timers:
+        callback()
+    assert len(references) == expected_timers
+    if references:
+        assert references[0][0].isExactlyEqual(geometry)
+
+
+def test_geometry_comparison_supports_qgis_40_without_new_api() -> None:
+    other = object()
+    calls = []
+    old_geometry = SimpleNamespace(equals=lambda value: calls.append(value) or True)
+    assert qad_getpoint._geomExactlyEqual(old_geometry, other) is True
+    assert calls == [other]
+
+
+def test_geometry_comparison_prefers_new_api_even_when_it_returns_false() -> None:
+    def deprecated(_other):
+        raise AssertionError("deprecated equals must not be called")
+
+    geometry = SimpleNamespace(isExactlyEqual=lambda _other: False, equals=deprecated)
+    assert qad_getpoint._geomExactlyEqual(geometry, object()) is False

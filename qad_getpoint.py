@@ -47,6 +47,14 @@ from .qad_dynamicinput import QadDynamicEditInput, QadDynamicInputContextEnum
 from .qad_msg import QadMsg
 
 
+def _geomExactlyEqual(first, second):
+   """Keep strict geometry comparison on QGIS 4.0/4.1 and newer runtimes."""
+   if hasattr(first, "isExactlyEqual"):
+      return first.isExactlyEqual(second)
+   # QGIS 4.0/4.1 do not expose isExactlyEqual yet.
+   return first.equals(second)
+
+
 # ===============================================================================
 # QadGetPointSelectionModeEnum class.
 # ===============================================================================
@@ -905,7 +913,7 @@ class QadGetPoint(QgsMapTool):
             self.magneticCursor(oSnapPoints)
 
          # if a geometry different from the one previously selected has been selected
-         if geometry is not None and ((self.__prevGeom is None) or not self.__prevGeom.equals(geometry)):
+         if geometry is not None and ((self.__prevGeom is None) or not _geomExactlyEqual(self.__prevGeom, geometry)):
             self.__prevGeom = QgsGeometry(geometry)
             runToggleReferenceLines = lambda: self.toggleReferenceLines(self.__prevGeom, oSnapPoints, self.tmpShiftKey)
             self.__stopTimer = False
@@ -942,7 +950,7 @@ class QadGetPoint(QgsMapTool):
                self.magneticCursor(oSnapPoints)
 
             # if a geometry different from the one previously selected has been selected
-            if tmpGeometry is not None and ((self.__prevGeom is None) or not self.__prevGeom.equals(tmpGeometry)):
+            if tmpGeometry is not None and ((self.__prevGeom is None) or not _geomExactlyEqual(self.__prevGeom, tmpGeometry)):
                self.__prevGeom = QgsGeometry(tmpGeometry)
                runToggleReferenceLines = lambda: self.toggleReferenceLines(self.__prevGeom, \
                                                                            oSnapPoints, self.tmpShiftKey)

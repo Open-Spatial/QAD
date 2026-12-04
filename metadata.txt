@@ -14,7 +14,7 @@ author=Open Spatial Pty Ltd
 qgisMinimumVersion=4.0
 description=Quantum Aided Design: cad like commands in QGIS
 about=Quantum Aided Design: cad like commands in QGIS
-version=5.0.17
+version=5.0.18
 tracker=https://github.com/Open-Spatial/QAD/issues
 repository=https://github.com/Open-Spatial/QAD
 
@@ -28,7 +28,7 @@ category=Vector
 tags=cad,circle,digitizing,dimensioning,ellipse,polygon,polyline,rectangle,snap,vector
 
 homepage=https://github.com/Open-Spatial/QAD
-icon=icons/qad.png
+icon=icons/qad.svg
 # experimental flag
 experimental=False
 

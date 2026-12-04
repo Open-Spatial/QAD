@@ -1,3 +1,8 @@
+version 5.0.18
+---------------------------
+* 2026-12-04 Replace deprecated QgsGeometry.equals calls during point snapping with isExactlyEqual, retaining QGIS 4.0/4.1 compatibility (MUNQ-357).
+* 2026-12-04 Correct plugin icon metadata to reference the bundled SVG.
+
 version 5.0.17
 ---------------------------
 * 2026-11-12 Allow point-or-angle scalar capture when prompts have no keyword options.
