@@ -34,6 +34,17 @@ QAD_QT6.code-workspace
 auth.ini
 qad_debug.*
 
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+!.env.template
+*.env
+*.env.*
+!*.env.example
+!*.env.template
+.envrc
+
 # OS/editor noise
 Thumbs.db
 .DS_Store
