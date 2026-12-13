@@ -1,3 +1,7 @@
+Unreleased
+---------------------------
+* Accept numeric keypad Enter in command and dynamic input fields (MUNQ-373).
+
 version 5.0.18
 ---------------------------
 * 2026-12-04 Replace deprecated QgsGeometry.equals calls during point snapping with isExactlyEqual, retaining QGIS 4.0/4.1 compatibility (MUNQ-357).

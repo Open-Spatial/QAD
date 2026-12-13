@@ -878,7 +878,7 @@ class QadEdit(QTextEdit):
          self.ensureCursorVisible()
       else:
          # if Return is pressed, then perform the commands
-         if e.key() == Qt.Key_Return or e.key == Qt.Key_Enter:
+         if e.key() == Qt.Key_Return or e.key() == Qt.Key_Enter:
             self.entered()
          # if Space is pressed during command request or value not string request
          elif e.key() == Qt.Key_Space and \
@@ -1402,7 +1402,7 @@ class QadCmdSuggestListView(QListView):
          cmdName = self.selectionModel().currentIndex().data()
          self.parentWidget().showMsg(cmdName)
       # if Return is pressed, then perform the commands
-      elif e.key() == Qt.Key_Return or e.key == Qt.Key_Enter:
+      elif e.key() == Qt.Key_Return or e.key() == Qt.Key_Enter:
          cmd = self.selectionModel().currentIndex().data()
          if cmd is not None:
             self.parentWidget().showMsg(cmd)

@@ -512,7 +512,7 @@ class QadDynamicInputCmdLineEdit(QadDynamicEdit):
          return
 
       # if Return or Space is pressed, then perform the commands
-      if e.key() == Qt.Key_Return or e.key() == Qt.Key_Space or e.key == Qt.Key_Enter:
+      if e.key() == Qt.Key_Return or e.key() == Qt.Key_Space or e.key() == Qt.Key_Enter:
          self.entered()
          return
       # if Up or Down is pressed
@@ -742,7 +742,7 @@ class QadDynamicInputEdit(QadDynamicEdit):
          else: # incorrect value
             pass
 
-      elif e.key() == Qt.Key_Return or e.key == Qt.Key_Enter:
+      elif e.key() == Qt.Key_Return or e.key() == Qt.Key_Enter:
          self.QadDynamicInputObj.keyPressEvent(e) # I have it handled by QadDynamicInputObj
 #          if self.isLockedValue() == True:
 #             value = self.toPlainText()
@@ -2006,7 +2006,7 @@ class QadDynamicCmdInput(QadDynamicInput):
       if self.currentEdit is None:
          return
 
-      if e.key() == Qt.Key_Return or e.key == Qt.Key_Enter:
+      if e.key() == Qt.Key_Return or e.key() == Qt.Key_Enter:
          msg = self.resStr if self.refreshResult() == True else "" # I recalculate the result and use it in string format
          self.showEvaluateMsg(msg)
       else:
@@ -3414,7 +3414,7 @@ class QadDynamicEditInput(QadDynamicInput):
                self.edits[QadDynamicInputEditEnum.EDIT_X].showMsg(coord)
             self.show(True)
 
-      elif e.key() == Qt.Key_Return or e.key == Qt.Key_Enter:
+      elif e.key() == Qt.Key_Return or e.key() == Qt.Key_Enter:
          self.submitCurrentInput()
       else:
          self.edits[self.currentEdit].keyPressEvent(e)

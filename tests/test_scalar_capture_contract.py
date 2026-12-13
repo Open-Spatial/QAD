@@ -73,3 +73,28 @@ def test_keyword_capture_still_requires_keywords() -> None:
     assert started is False
     assert results[0].status == "failed"
     assert results[0].message == "Keyword input requires keywords."
+
+
+def test_keypad_and_keyboard_enter_submit_numeric_and_dynamic_input():
+    from qgis.PyQt.QtCore import QEvent, Qt
+    from qgis.PyQt.QtGui import QKeyEvent
+    from QAD.qad_dynamicinput import QadDynamicInputCmdLineEdit, QadDynamicInputEdit
+    from QAD.qad_textwindow import QadEdit
+
+    for key, modifier in ((Qt.Key.Key_Return, Qt.KeyboardModifier.NoModifier),
+                          (Qt.Key.Key_Enter, Qt.KeyboardModifier.KeypadModifier)):
+        event = QKeyEvent(QEvent.Type.KeyPress, key, modifier)
+        calls = []
+        plugin = SimpleNamespace(shortCutManagement=lambda _event: False)
+        widget = SimpleNamespace(
+            plugIn=plugin, parentWidget=lambda: SimpleNamespace(plugin=plugin),
+            inputType=QadInputTypeEnum.FLOAT, isCursorInEditionZone=lambda: True,
+            isVisibleCmdSuggestWindow=lambda: False, showCmdSuggestWindow=lambda *_: None,
+            textCursor=lambda: None, setTextCursor=lambda _: None, ensureCursorVisible=lambda: None,
+            entered=lambda: calls.append("enter"),
+            QadDynamicInputObj=SimpleNamespace(keyPressEvent=lambda _: calls.append("forward")),
+        )
+        QadEdit.keyPressEvent(widget, event)
+        QadDynamicInputCmdLineEdit.keyPressEvent(widget, event)
+        QadDynamicInputEdit.keyPressEvent(widget, event)
+        assert calls == ["enter", "enter", "forward"]
