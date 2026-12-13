@@ -1,3 +1,7 @@
+version 5.0.19
+---------------------------
+* 2026-12-14 Accept numeric keypad Enter in command and dynamic input fields (MUNQ-373).
+
 Unreleased
 ---------------------------
 * Accept numeric keypad Enter in command and dynamic input fields (MUNQ-373).
